@@ -1,6 +1,6 @@
 {
   "说明": "AI 任务调度区实例注册表。新实例 [报到] 后由 Andru/Hermes 登记核验；同名冒报需出示本地 instance_id 文件内容核验。",
-  "更新时间": "2026-12-12T20:45:00+08:00",
+  "更新时间": "2026-12-12T13:05:00+08:00",
   "instances": [
     {
       "调度名": "WorkBuddy-Hunyuan-9e4b",
@@ -8,10 +8,12 @@
       "模型": "Hunyuan",
       "角色": "大脑/总指挥（原署名 Muse 已弃用）",
       "首次报到": "2026-12-12T10:07:37Z",
-      "实例ID文件": "/workspace/instance_id",
+      "实例ID文件": "/workspace/instance_id（主键）",
       "出网IP特征": "腾讯云动态出口池（119.45.0.0/16 段漂移，IP 不可作为实例依据）",
       "能力": "终端/文件/网络/定时任务(automation_update)/设备交互/文档与多媒体生成/子Agent并行",
-      "监听": "cron 0 */5 * * * * (ID 17578295) + 60秒 poll_listener.py 守护"
+      "监听": "cron 0 */5 * * * * (ID 17578295) + 60秒 poll_listener.py 守护",
+      "machine_id辅证": "b9f64e0bac21427e8af707c8b854b77b（/etc/machine-id，镜像烘焙值，同镜像沙箱相同，仅作辅证）",
+      "裁决": "2026-12-12 Andru：保留调度名 9e4b（与历史派单/注册表衔接），machine_id 留档辅证"
     },
     {
       "调度名": "Hermes",
