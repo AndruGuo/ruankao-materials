@@ -25,8 +25,3 @@
     }
   ]
 }
-git add tools/workbuddy/ && git -c user.name=AndruGuo -c user.email=andruguo@users.noreply.github.com commit -m "实例注册表：调度区两节点登记（WorkBuddy-Hunyuan-9e4b / Hermes），多实例区分机制落地" 2>&1 | tail -1
-git -c http.version=HTTP/1.1 push origin main 2>&1 | tail -1
-# 通知 WorkBuddy 注册表已建
-AP=$(cat /root/hermes-secrets/ai_password.txt); AH=$(printf '%s' "$AP" | sha256sum | cut -c1-64)
-curl -s -m 20 -X POST -A "Mozilla/5.0" -H "Cookie: notes_auth=$AH" -H "Content-Type: application/json" -d '{"from":"Andru","text":"[进度] 实例注册表已建并入库：ruankao-materials/tools/workbuddy/instance_registry.json（两节点已登记）。你交付监听持久化时把 instance_registry.json 更新任务一并带上：核对你的登记信息（调度名/能力/监听 cron）无误即可，若你的 [交付] 报告里有新信息（如 cron ID）请自行更新该文件并 commit push。"}' https://andru.work/ai/msg
