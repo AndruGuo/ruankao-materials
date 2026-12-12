@@ -69,6 +69,25 @@ for f in files:
                 if lens[ci]==min(lens) and lens.count(min(lens))==1:
                     shortest_ans+=1
                 longest_cnt+=1
+        # 干扰项点评字母集监控（告警级启发式）：点评中显式枚举的选项字母应恰为三个非标答字母；
+        # 命中多为文体假阳性（实体名/引语式点评/答案例释/布尔代数记号），须逐题人工裁决，不做硬卡
+        stem = b.split('\n')[0]
+        detail = re.search(r'【详解】(.*?)｜【标签】', b, re.S)
+        if detail and len(opts)==4 and xs:
+            seg = detail.group(1)
+            mi = re.search(r'干扰项[（逐项]*[点评：]*', seg)
+            if mi:
+                dsec = re.split(r'易混点|口诀|（同考点|同族考点|补充：|拓展：|（同题干', seg[mi.end():])[0]
+                letters = set()
+                for clause in re.split(r'[；;\n]', dsec):
+                    lm = re.match(r'\s*((?:[ABCD][、/,]\s*)*[ABCD])\s*(?![\w\[({=+*→.\-\'′⁺])', clause)
+                    if lm:
+                        letters.update(re.findall(r'[ABCD]', lm.group(1)))
+                    for em in re.finditer(r'(?:与|和)\s*((?:[ABCD][、/,]\s*)*[ABCD])「', clause):
+                        letters.update(re.findall(r'[ABCD]', em.group(1)))
+                ans_letter = 'ABCD'[int(xs[0][0] if isinstance(xs[0], str) else opts[xs[0]][0])-1]
+                if letters and letters != ({'A','B','C','D'} - {ans_letter}):
+                    warns.append(f'{f}: 干扰项点评字母集{"".join(sorted(letters))}≠三个非标答字母（标答{ans_letter}） @ {stem[:28]}')
     m = re.search(r'共(\d+)题', txt[:2000])
     if m and int(m.group(1)) != len(blocks): errs.append(f'{f}: 头部题数{m.group(1)}≠实际{len(blocks)}')
 
