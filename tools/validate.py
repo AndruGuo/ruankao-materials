@@ -57,7 +57,10 @@ for f in files:
         if len(xs) != 1: errs.append(f'{f}: [x]数量{len(xs)} @ {b[:25]}')
         if xs: dist['ABCD'[int(xs[0][0])-1]] += 1
         if not re.search(r'> \[!NOTE\].*【考点】.*【详解】', b): errs.append(f'{f}: NOTE缺失/格式 @ {b[:25]}')
-        if re.search(r'如下图|如下表|程序如下', b.split('\n')[0]) and '（原卷配图' not in b and '文字复原' not in b and '如下步骤' not in b:
+        first = b.split('\n')[0]
+        # 豁免：题干行内已含 markdown 表格行或图引用的题实测可解析（CQuiz 表格行并入题干，2026-12 复核实测 06#41 表格题两种格式均 4 选项/标答/NOTE 正确），非缺图
+        selfcontained = '|' in first or '![' in first
+        if re.search(r'如下图|如下表|程序如下', first) and not selfcontained and '（原卷配图' not in b and '文字复原' not in b and '如下步骤' not in b:
             warns.append(f'{f}: 疑似缺图题 @ {b[:30]}')
         if len(opts)==4:
             xs=[i for i,o in enumerate(opts) if o[1]=='x']
