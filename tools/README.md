@@ -24,3 +24,11 @@
 - 两仓分工铁律见仓库根《仓库分工与协作规则.md》：互不引用、题目可由资料仓解析而来（单向溯源）、脚本只放本目录。
 - 推送网络不稳时：GitHub 用 `git -c http.version=HTTP/1.1 push` 重试 5 次；Gitee API 对个人仓 topics 404（topics 只能网页端改）。
 - 留言板 Cookie：`notes_auth=sha256(口令)`，口令在 `/root/hermes-secrets/qa_password.txt`。
+
+## 环境重置恢复（/tmp 会清空，一切以远端为准）
+
+1. 题库：`git clone https://github.com/AndruGuo/RuanKaoTiKu.git /tmp/obs/RuanKaoTiKu && cd /tmp/obs/RuanKaoTiKu && git remote add gitee https://gitee.com/andruguo/RuanKaoTiKu.git`
+2. 资料仓：`git clone https://github.com/AndruGuo/ruankao-materials.git /tmp/ruankao/repo`
+3. 凭据：/root/hermes-secrets/ 下的 token/口令文件在用户主目录，重置保留；若丢失按「只用可撤销 token」铁律重新签发（PAT 30 天）。
+4. 铁律：每次任务收口必须把两仓全部 commit 推到远端并比对 sha，不留下未推状态（历史上曾因未推送导致重置全丢）。
+5. 恢复后先跑 `python3 tools/validate.py /tmp/obs/RuanKaoTiKu` 确认工作区完好。
