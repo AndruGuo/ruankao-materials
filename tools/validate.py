@@ -23,6 +23,24 @@ errs, warns = [], []
 files = sorted(glob.glob('题库/[0-9][0-9]_*.md')) + sorted(glob.glob('题库/回忆版/*.md'))
 dist = {'A':0,'B':0,'C':0,'D':0}; total = 0
 longest_ans = 0; longest_cnt = 0
+shortest_ans = 0; shortest_cnt = 0
+
+# 图片引用核查：按引用文件所在目录解析相对路径（相对路径以引用 md 所在目录为基准， ../ 回退到题库根）
+all_md = sorted(glob.glob('题库/**/*.md', recursive=True))
+img_refs = 0; img_broken = []
+referenced_imgs = set()
+for f in all_md:
+    base = os.path.dirname(f)
+    txt = open(f, encoding='utf-8').read()
+    for m in re.finditer(r'!\[[^\]]*\]\(([^)]+)\)', txt):
+        img_refs += 1
+        p = m.group(1).strip()
+        referenced_imgs.add(os.path.normpath(os.path.join(base, p)))
+        if not os.path.isfile(os.path.join(base, p)):
+            img_broken.append(f'{f}: {p}')
+all_png = set(glob.glob('题库/**/*.png', recursive=True)) | set(glob.glob('题库/**/*.jpg', recursive=True)) | set(glob.glob('题库/**/*.jpeg', recursive=True)) | set(glob.glob('题库/**/*.gif', recursive=True))
+orphan_imgs = sorted(p for p in all_png - referenced_imgs)
+
 for f in files:
     txt = open(f, encoding='utf-8').read()
     if '\ufffd' in txt: errs.append(f'{f}: 乱码')
@@ -48,6 +66,8 @@ for f in files:
                 ci=xs[0]
                 if lens[ci]==max(lens) and lens.count(max(lens))==1:
                     longest_ans+=1
+                if lens[ci]==min(lens) and lens.count(min(lens))==1:
+                    shortest_ans+=1
                 longest_cnt+=1
     m = re.search(r'共(\d+)题', txt[:2000])
     if m and int(m.group(1)) != len(blocks): errs.append(f'{f}: 头部题数{m.group(1)}≠实际{len(blocks)}')
@@ -65,6 +85,10 @@ print(f'总题数: {total}（含回忆版）')
 print(f'答案分布: A {dist["A"]} / B {dist["B"]} / C {dist["C"]} / D {dist["D"]}')
 for e in errs: print('❌', e)
 for w in warns: print('⚠️', w)
+print(f'图片引用: {img_refs} 处, 断链 {len(img_broken)} 处, 孤儿图 {len(orphan_imgs)} 张')
+for b in img_broken: errs.append(f'图片断链 {b}')
 print('答案=唯一最长选项比例:', f'{longest_ans}/{longest_cnt} = {longest_ans/max(longest_cnt,1)*100:.1f}%（随机基准≈25%）')
+print('答案=唯一最短选项比例:', f'{shortest_ans}/{longest_cnt} = {shortest_ans/max(longest_cnt,1)*100:.1f}%')
+
 print('门禁结果:', 'PASS ✅' if not errs else f'FAIL ❌ ({len(errs)} 处)')
 sys.exit(1 if errs else 0)
