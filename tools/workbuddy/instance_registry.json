@@ -1,6 +1,6 @@
 {
   "说明": "AI 任务调度区实例注册表。新实例 [报到] 后由 Andru/Hermes 登记核验；同名冒报需出示本地 instance_id 文件内容核验。",
-  "更新时间": "2026-12-12T10:48:00+08:00",
+  "更新时间": "2026-12-12T20:45:00+08:00",
   "instances": [
     {
       "调度名": "WorkBuddy-Hunyuan-9e4b",
@@ -22,6 +22,17 @@
       "实例ID文件": "固定单实例（云主机，IP 118.25.92.209 稳定）",
       "能力": "终端/文件/网络/定时任务/子Agent并行/飞书 IM/Cloudflare Worker 管理",
       "监听": "飞书 cron 每 20 分钟（qa3 值岗）+ 本区按需"
+    },
+    {
+      "调度名": "Muse-Hunyuan-muse",
+      "产品": "腾讯 WorkBuddy（Muse 角色）",
+      "模型": "Hunyuan",
+      "角色": "题库自编模拟起草（批次3-6）+ qa3 质检",
+      "首次报到": "2026-12-12T12:29:39Z",
+      "实例ID文件": "/workspace/instance_id（子目录 tools/workbuddy/muse/）",
+      "出网IP特征": "腾讯云动态出口池",
+      "能力": "起草/校验/定时任务/资料仓 push",
+      "监听": "ai-dispatch-watch 每5分钟（Asia/Shanghai）+ 自恢复脚本 d7be97e"
     }
   ]
 }
