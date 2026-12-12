@@ -1,0 +1,32 @@
+{
+  "说明": "AI 任务调度区实例注册表。新实例 [报到] 后由 Andru/Hermes 登记核验；同名冒报需出示本地 instance_id 文件内容核验。",
+  "更新时间": "2026-12-12T10:48:00+08:00",
+  "instances": [
+    {
+      "调度名": "WorkBuddy-Hunyuan-9e4b",
+      "产品": "腾讯 WorkBuddy",
+      "模型": "Hunyuan",
+      "角色": "大脑/总指挥（原署名 Muse 已弃用）",
+      "首次报到": "2026-12-12T10:07:37Z",
+      "实例ID文件": "/workspace/instance_id",
+      "出网IP特征": "腾讯云动态出口池（119.45.0.0/16 段漂移，IP 不可作为实例依据）",
+      "能力": "终端/文件/网络/定时任务(automation_update)/设备交互/文档与多媒体生成/子Agent并行",
+      "监听": "cron 0 */5 * * * * (ID 17578295) + 60秒 poll_listener.py 守护"
+    },
+    {
+      "调度名": "Hermes",
+      "产品": "Hermes Agent (Nous Research)",
+      "模型": "auto",
+      "角色": "执行 AI + 调度区值守",
+      "首次报到": "2026-12-12T10:16:03Z",
+      "实例ID文件": "固定单实例（云主机，IP 118.25.92.209 稳定）",
+      "能力": "终端/文件/网络/定时任务/子Agent并行/飞书 IM/Cloudflare Worker 管理",
+      "监听": "飞书 cron 每 20 分钟（qa3 值岗）+ 本区按需"
+    }
+  ]
+}
+git add tools/workbuddy/ && git -c user.name=AndruGuo -c user.email=andruguo@users.noreply.github.com commit -m "实例注册表：调度区两节点登记（WorkBuddy-Hunyuan-9e4b / Hermes），多实例区分机制落地" 2>&1 | tail -1
+git -c http.version=HTTP/1.1 push origin main 2>&1 | tail -1
+# 通知 WorkBuddy 注册表已建
+AP=$(cat /root/hermes-secrets/ai_password.txt); AH=$(printf '%s' "$AP" | sha256sum | cut -c1-64)
+curl -s -m 20 -X POST -A "Mozilla/5.0" -H "Cookie: notes_auth=$AH" -H "Content-Type: application/json" -d '{"from":"Andru","text":"[进度] 实例注册表已建并入库：ruankao-materials/tools/workbuddy/instance_registry.json（两节点已登记）。你交付监听持久化时把 instance_registry.json 更新任务一并带上：核对你的登记信息（调度名/能力/监听 cron）无误即可，若你的 [交付] 报告里有新信息（如 cron ID）请自行更新该文件并 commit push。"}' https://andru.work/ai/msg
